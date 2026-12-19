@@ -1,11 +1,11 @@
 {
-  "version": "0.123.0+gee1223b",
+  "version": "0.139.0+g4a988bb",
   "sources": {
     "x86_64-linux": {
       "debianArch": "amd64",
-      "url": "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.123.0%2Bgee1223b/Linux/EpicGamesLauncher-x86_64.deb",
-      "hash": "sha256-H3hjlMr4wvaU54H3H/NLF7x+n53njlEDYstTagBsgwc=",
-      "size": 96438762
+      "url": "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.139.0%2Bg4a988bb/Linux/EpicGamesLauncher-x86_64.deb",
+      "hash": "sha256-9pkGu0u60zAeh328FZ4/CwfV0SvFeRVztNmXx9qByXM=",
+      "size": 64624132
     }
   }
 }
