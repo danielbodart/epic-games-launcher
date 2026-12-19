@@ -78,17 +78,22 @@
 
           # The version in sources.json has to be the version inside the
           # binary, otherwise the flake is pinning a label rather than a
-          # release. The launcher identifies itself to Epic's services as
-          # EpicGamesLauncher/<version>, the same string as the .deb's
-          # control file, which scripts/update.sh has already compared.
-          version-matches-package = pkgs.runCommand "epic-games-launcher-version-matches-package" { } ''
-            expected="EpicGamesLauncher/${epic-games-launcher-unwrapped.version}"
-            if ! grep -qaF "$expected" ${epic-games-launcher-unwrapped}/lib/epic-games-launcher/EpicGamesLauncher; then
-              echo "sources.json says ${epic-games-launcher-unwrapped.version}, but the binary does not contain $expected" >&2
-              exit 1
-            fi
-            echo "$expected" >$out
-          '';
+          # release. The binary carries the same string as the .deb's control
+          # file, which scripts/update.sh has already compared. It is read
+          # from Epic's own binary, not the patched one: the patched RUNPATH
+          # holds the store path, and with it the version from sources.json.
+          version-matches-package =
+            pkgs.runCommand "epic-games-launcher-version-matches-package" { nativeBuildInputs = [ pkgs.dpkg ]; }
+              ''
+                expected="${epic-games-launcher-unwrapped.version}"
+                dpkg-deb --fsys-tarfile ${epic-games-launcher-unwrapped.src} |
+                  tar --extract --wildcards '*usr/bin/EpicGamesLauncher' --to-stdout >binary
+                if ! grep -qaF "$expected" binary; then
+                  echo "sources.json says $expected, but Epic's binary does not contain it" >&2
+                  exit 1
+                fi
+                echo "$expected" >$out
+              '';
 
           # sources.json is machine-written; this catches a hand edit that
           # left it disagreeing with itself. The URL has to be the versioned
@@ -117,10 +122,10 @@
               echo "${sources.version} ${src.hash} $size" >$out
             '';
 
-          # autoPatchelfHook checks only what the ELF headers name. The tray
-          # icon and most of what the EOS SDK uses are dlopen()ed by name, so
-          # this resolves each of those names against the RUNPATH of the
-          # object that opens it, which is the only place dlopen will look.
+          # autoPatchelfHook checks only what the ELF headers name. Most of
+          # what the EOS SDK uses is dlopen()ed by name, so this resolves each
+          # of those names against the RUNPATH of the object that opens it,
+          # which is the only place dlopen will look.
           dlopen-targets =
             pkgs.runCommand "epic-games-launcher-dlopen-targets" { nativeBuildInputs = [ pkgs.patchelf ]; }
               ''
@@ -135,7 +140,6 @@
                   return 1
                 }
                 {
-                  resolve "$dir/EpicGamesLauncher" libayatana-appindicator3.so.1
                   for name in libasound.so.2 libpulse-simple.so.0 libudev.so.1 \
                     libGL.so.1 libEGL.so.1 libGLESv2.so.2 libvulkan.so.1 \
                     libwayland-client.so.0 libwayland-cursor.so.0 libwayland-egl.so.1 \

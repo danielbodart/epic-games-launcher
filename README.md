@@ -194,11 +194,11 @@ Two packages, as the prior flakes worked out:
   `$ORIGIN` RUNPATH and Tauri's resource lookup both expect to find things.
   - `autoPatchelfHook` over the launcher and `libEOSSDK-Linux-Shipping.so`,
     against nixpkgs' WebKitGTK 4.1, libsoup 3 and GTK 3.
-  - The libraries the launcher and the EOS SDK `dlopen()` rather than link,
-    found with `strings` (the tray's libayatana-appindicator3, and ALSA,
-    PulseAudio, GL, Vulkan, Wayland, X11 extensions and libudev for the
-    SDK), appended to the RUNPATH of each. `nix flake check` resolves every
-    one of those names.
+  - The libraries the EOS SDK `dlopen()`s rather than links, found with
+    `strings` (ALSA, PulseAudio, GL, Vulkan, Wayland, X11 extensions and
+    libudev), appended to its RUNPATH. `nix flake check` resolves every one
+    of those names. The tray icon needs no library: the launcher speaks
+    StatusNotifierItem over D-Bus itself.
   - glib-networking for TLS and the GStreamer plugins the store's trailers
     play with, through `wrapGAppsHook3`.
   - The desktop entry pointed at the wrapper's store path. It registers the

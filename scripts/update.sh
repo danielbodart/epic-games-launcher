@@ -35,7 +35,7 @@ readonly SYSTEM="x86_64-linux"
 # The .deb's Depends, deduplicated and sorted, which package.nix provides
 # for. A new entry needs a matching nixpkgs package there before this list
 # is changed to accept it.
-readonly EXPECTED_DEPENDS="libayatana-appindicator3-1 libgtk-3-0 libwebkit2gtk-4.1-0"
+readonly EXPECTED_DEPENDS="libgtk-3-0 libwebkit2gtk-4.1-0"
 
 # The paths package.nix copies or patches. One going missing still builds,
 # but ships a launcher with a hole in it.

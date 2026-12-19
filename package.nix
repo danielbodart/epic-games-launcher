@@ -14,7 +14,6 @@
   glib-networking,
   gst_all_1,
   gtk3,
-  libayatana-appindicator,
   libglvnd,
   libpulseaudio,
   libsoup_3,
@@ -88,11 +87,11 @@ stdenv.mkDerivation (finalAttrs: {
   ]);
 
   # Loaded with dlopen at runtime rather than linked, so autoPatchelfHook
-  # cannot see the need for them from the ELF headers. The tray icon is
-  # libayatana-appindicator3, which is also why the .deb depends on it. The
-  # rest is the EOS SDK reaching for audio, GL, Vulkan, Wayland, the X11
-  # extensions and libudev, all found by running `strings` over
-  # libEOSSDK-Linux-Shipping.so.
+  # cannot see the need for them from the ELF headers. They are the EOS SDK
+  # reaching for audio, GL, Vulkan, Wayland, the X11 extensions and libudev,
+  # all found by running `strings` over libEOSSDK-Linux-Shipping.so. The
+  # tray icon needs none: the launcher speaks StatusNotifierItem over D-Bus
+  # itself, through the libdbus it links.
   #
   # appendRunpaths rather than runtimeDependencies, which autoPatchelfHook
   # adds to executables only. A dlopen() made from inside a library searches
@@ -100,7 +99,6 @@ stdenv.mkDerivation (finalAttrs: {
   # to carry these paths itself.
   appendRunpaths = map (pkg: "${lib.getLib pkg}/lib") [
     alsa-lib
-    libayatana-appindicator
     libglvnd
     libpulseaudio
     libx11
@@ -120,12 +118,14 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # The .deb has no maintainer scripts, so there is nothing of Epic's being
-  # skipped by unpacking it rather than installing it.
+  # skipped by unpacking it rather than installing it. Its data is all under
+  # usr, named `usr/` in some releases and `./usr/` in others, so this takes
+  # the whole archive rather than a pattern that matches only one spelling.
   unpackPhase = ''
     runHook preUnpack
 
     dpkg-deb --fsys-tarfile "$src" |
-      tar --extract --no-same-permissions --no-same-owner --wildcards 'usr/*'
+      tar --extract --no-same-permissions --no-same-owner
 
     runHook postUnpack
   '';
